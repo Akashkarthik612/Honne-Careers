@@ -135,6 +135,14 @@ class ResumeRepository:
             (jd_id, user_id, resume_id))
         return cur.rowcount == 1
 
+    async def active_tailoring_count(self, user_id: UUID, timeout_s: int) -> int:
+        cur = await self._conn.execute(
+            """select count(*) as n from app.resumes
+                where user_id = %s and status = 'tailoring'
+                  and job_started_at >= now() - make_interval(secs => %s)""",
+            (user_id, timeout_s))
+        return (await cur.fetchone())["n"]
+
     async def start_tailoring(self, user_id: UUID, resume_id: UUID, timeout_s: int
                               ) -> int | None:
         """Atomic guard: only one job per resume. A job older than timeout counts as dead.
@@ -142,7 +150,7 @@ class ResumeRepository:
         cur = await self._conn.execute(
             """update app.resumes
                   set status = 'tailoring', job_step = 'reading', job_started_at = now(),
-                      error_code = null
+                      error_code = null, row_version = row_version + 1
                 where user_id = %s and id = %s
                   and (status <> 'tailoring'
                        or job_started_at < now() - make_interval(secs => %s))
@@ -154,7 +162,7 @@ class ResumeRepository:
     async def finish_tailoring(self, user_id: UUID, resume_id: UUID, content: CvContent,
                                chash: str, missing_skills: list[str],
                                gaps: list[dict[str, str]], report: dict[str, object],
-                               started_version: int) -> int | None:
+                               started_version: int, timeout_s: int) -> int | None:
         cur = await self._conn.execute(
             """update app.resumes
                   set content = %s, content_hash = %s, missing_skills = %s, jd_gaps = %s,
@@ -164,27 +172,32 @@ class ResumeRepository:
                       row_version = row_version + 1
                 where user_id = %s and id = %s and status = 'tailoring'
                   and row_version = %s
+                  and job_started_at >= now() - make_interval(secs => %s)
             returning row_version""",
             (_json(content), chash, Jsonb(missing_skills), Jsonb(gaps), Jsonb(report),
-             user_id, resume_id, started_version))
+             user_id, resume_id, started_version, timeout_s))
         row = await cur.fetchone()
         return row["row_version"] if row else None
 
-    async def fail_tailoring(self, user_id: UUID, resume_id: UUID, error_code: str) -> bool:
+    async def fail_tailoring(self, user_id: UUID, resume_id: UUID, error_code: str,
+                             version: int) -> bool:
         cur = await self._conn.execute(
             """update app.resumes
                   set status = 'failed', job_step = null, job_started_at = null,
                       error_code = %s
-                where user_id = %s and id = %s and status = 'tailoring'""",
-            (error_code, user_id, resume_id))
+                where user_id = %s and id = %s and status = 'tailoring'
+                  and row_version = %s""",
+            (error_code, user_id, resume_id, version))
         return cur.rowcount == 1
 
-    async def set_job_step(self, user_id: UUID, resume_id: UUID, step: JobStep) -> bool:
+    async def set_job_step(self, user_id: UUID, resume_id: UUID, step: JobStep,
+                           version: int) -> bool:
         """TAIL-3 progress. Only while the job is live; False = job gone (failed/deleted)."""
         cur = await self._conn.execute(
             """update app.resumes set job_step = %s
-                where user_id = %s and id = %s and status = 'tailoring'""",
-            (step, user_id, resume_id))
+                where user_id = %s and id = %s and status = 'tailoring'
+                  and row_version = %s""",
+            (step, user_id, resume_id, version))
         return cur.rowcount == 1
 
     async def mark_stale(self, user_id: UUID, resume_id: UUID, timeout_s: int) -> bool:
