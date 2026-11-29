@@ -5,7 +5,8 @@ import { SIDEBAR_CHATS } from '@/config/limits';
 import { toChatSummary } from '@/data/chatAdapter';
 import { listChats } from '@/services/api';
 import { errorText } from '@/services/apiClient';
-import { HonneTile, Wordmark } from '@/components/HonneMark';
+import HonneBrand from '@/components/HonneBrand';
+import { Wordmark } from '@/components/HonneMark';
 import useSignOut from '@/hooks/useSignOut';
 import { useAppStore } from '@/state/appStore';
 import { useAuth } from '@/state/auth';
@@ -116,7 +117,7 @@ export default function Sidebar() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, ...(open ? { justifyContent: 'space-between' } : { flexDirection: 'column' }) }}>
           <Link to="/" aria-label="Honne Careers home" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'var(--hc-ink)', minHeight: 44, minWidth: 0 }}>
-            <HonneTile size={34} radius={10} mark={[22, 20]} />
+            <HonneBrand size={34} />
             {open && <span style={{ whiteSpace: 'nowrap' }}><Wordmark size={18} /></span>}
           </Link>
           <button
