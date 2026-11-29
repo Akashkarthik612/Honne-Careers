@@ -52,8 +52,15 @@ export async function apiRequest(path, { method = 'GET', body, form } = {}) {
 
   if (!res.ok) {
     const error = await readError(res, correlationId);
+    if (error.code === 'quota_exceeded' &&
+        error.details?.action === 'full_tailor') {
+      globalThis.window?.dispatchEvent(new Event('honne-beta-limit'));
+    }
     if (res.status === 401) await signOut({ scope: 'local' });
     throw error;
+  }
+  if (method === 'POST' && /^\/resumes\/[^/]+\/tailor$/.test(path)) {
+    globalThis.window?.dispatchEvent(new Event('honne-beta-usage'));
   }
   return res.status === 204 ? null : res.json();
 }

@@ -5,13 +5,15 @@ burn LLM calls. Callers name an action; the numbers and plans live in the YAML o
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
-from app.core.errors import QuotaExceeded
+from app.core.errors import JobAlreadyRunning, QuotaExceeded
 from app.core.logging import get_logger
 from app.db.unit_of_work import UnitOfWork
 from app.policy.limits import DailyAction, LimitPolicy, PlanLimits, TotalLimit
 
 log = get_logger(__name__)
+CV_TIMEZONE = "Asia/Kolkata"
 
 # What the user reads when a daily limit is hit. No plan or price wording (beta).
 _MESSAGES: dict[DailyAction, str] = {
@@ -48,6 +50,26 @@ class QuotaGuard:
     def __init__(self, policy: LimitPolicy) -> None:
         self._policy = policy
 
+    async def check_cv_slot(self, uow: UnitOfWork, user_id: UUID, timeout_s: int) -> None:
+        """Reserve capacity via the resume status under the same lock as completion."""
+        action = DailyAction.FULL_TAILOR
+        limits = await self._limits(uow, user_id)
+        if action in limits.weekly:
+            await self.consume(uow, user_id, action)
+            return
+        await uow.usage.lock(user_id, action)
+        limit = limits.daily[action]
+        completed = await uow.usage.count_period(user_id, action, "day", CV_TIMEZONE)
+        if completed >= limit:
+            raise QuotaExceeded(_MESSAGES[action].format(limit=limit),
+                                action=action.value, limit=limit)
+        if completed + await uow.resumes.active_tailoring_count(user_id, timeout_s) >= limit:
+            raise JobAlreadyRunning("Wait for a CV tailoring to finish, then try again.")
+
+    async def record_cv_completion(self, uow: UnitOfWork, user_id: UUID) -> None:
+        if DailyAction.FULL_TAILOR in (await self._limits(uow, user_id)).daily:
+            await uow.usage.record(user_id, DailyAction.FULL_TAILOR)
+
     async def consume(self, uow: UnitOfWork, user_id: UUID, action: DailyAction) -> None:
         """Checks and records one use inside the caller's transaction. O(1) indexed count."""
         limits = await self._limits(uow, user_id)
@@ -71,7 +93,14 @@ class QuotaGuard:
         limits = await self._limits(uow, user_id)
         today = await uow.usage.counts_today(user_id)
         totals = {TotalLimit.CUSTOM_AGENTS: await uow.agents.count_active(user_id)}
-        items = [UsageItem(a.value, today.get(a.value, 0), n, True)
+        cv_action = DailyAction.FULL_TAILOR
+        cv_reset = None
+        if cv_action in limits.daily:
+            today[cv_action] = await uow.usage.count_period(user_id, cv_action, "day", CV_TIMEZONE)
+            cv_reset = datetime.now(ZoneInfo(CV_TIMEZONE)).replace(
+                hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        items = [UsageItem(a.value, today.get(a.value, 0), n, True,
+                           cv_reset if a == cv_action else None)
                  for a, n in limits.daily.items()]
         items += [UsageItem(t.value, totals[t], n, False) for t, n in limits.total.items()]
         midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)

@@ -44,7 +44,7 @@ function UsageLimits() {
               </div>
             ))}
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--hc-ink-muted)' }}>Daily limits start again at {resetTime(res.data.resetsAt)} your time. Deleting an agent frees a place for a new one.</p>
+          <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--hc-ink-muted)' }}>Other daily limits start again at {resetTime(res.data.resetsAt)} your time. Deleting an agent frees a place for a new one.</p>
         </>
       )}
     </section>

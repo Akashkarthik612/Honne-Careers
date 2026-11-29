@@ -1,8 +1,11 @@
-"""Beta limits from config/limits.yaml (PLAN-2, CUST-4): 5 CV tailorings per week, 5 new AI chats
-per day, 2 custom agents per user. Every attempt counts; the numbers come from the file."""
+"""Beta limits from config/limits.yaml (PLAN-2, CUST-4): 5 completed CV tailorings per IST day,
+5 new AI chats per UTC day, 2 custom agents per user."""
+
+import asyncio
 
 import pytest
 
+from app.agents.providers.base import LlmTransientError
 from tests.fixtures import SAMPLE_JD
 from tests.integration.test_agents_api import AGENT, answer, make_agent, sql, uid
 from tests.integration.test_tailoring_api import honest_tailor, profile_in
@@ -22,7 +25,7 @@ async def usage(api, h):
     return {i["key"]: (i["used"], i["limit"]) for i in body["items"]}, body["resets_at"]
 
 
-async def test_five_cv_tailorings_a_week(beta_api):
+async def test_five_completed_cv_tailorings_a_day(beta_api):
     api = beta_api
     h = api.new_user()
     await api.client.put("/profile", json={"content": profile_in()}, headers=h)
@@ -30,19 +33,33 @@ async def test_five_cv_tailorings_a_week(beta_api):
                                  headers=h)).json()["id"]
     await api.client.put(f"/resumes/{rid}/jd", json={"text": SAMPLE_JD}, headers=h)
     sql(api, "insert into app.usage_events (user_id, action, created_at) "
-             "select %s, 'full_tailor', date_trunc('week', now() at time zone 'utc') "
-             "at time zone 'utc' from generate_series(1, 4)", uid(h))
+             "select %s, 'full_tailor', date_trunc('day', now() at time zone 'Asia/Kolkata') "
+             "at time zone 'Asia/Kolkata' from generate_series(1, 4)", uid(h))
     sql(api, "insert into app.usage_events (user_id, action, created_at) "
-             "values (%s, 'full_tailor', now() - interval '7 days')", uid(h))
+             "values (%s, 'full_tailor', now() - interval '1 day')", uid(h))
+    api.provider.push(*[LlmTransientError("503")] * 3)
+    failed = await api.client.post(f"/resumes/{rid}/tailor", json={}, headers=h)
+    assert failed.status_code == 202, failed.text
+    assert (await usage(api, h))[0]["full_tailor"] == (4, 5)
+
+    other = (await api.client.post("/resumes", json={"template": "jake", "mode": "tailored"},
+                                   headers=h)).json()["id"]
+    await api.client.put(f"/resumes/{other}/jd", json={"text": SAMPLE_JD}, headers=h)
     api.provider.push(honest_tailor)
-    assert (await api.client.post(f"/resumes/{rid}/tailor", json={},
-                                  headers=h)).status_code == 202   # the 5th this week
+    responses = await asyncio.gather(*[
+        api.client.post(f"/resumes/{resume_id}/tailor", json={}, headers=h)
+        for resume_id in (rid, other)
+    ])
+    assert sorted(r.status_code for r in responses) in ([202, 409], [202, 429])
     over = await api.client.post(f"/resumes/{rid}/tailor", json={}, headers=h)
     err = over.json()["error"]
     assert over.status_code == 429 and err["code"] == "quota_exceeded"
     assert err["details"] == {"action": "full_tailor", "limit": 5}
-    assert "this week's 5 CV tailorings" in err["message"]
-    assert (await usage(api, h))[0]["full_tailor"] == (5, 5)
+    assert "today's 5 CV tailorings" in err["message"]
+    items = (await api.client.get("/me/usage", headers=h)).json()["items"]
+    cv_usage = next(i for i in items if i["key"] == "full_tailor")
+    assert (cv_usage["used"], cv_usage["limit"], cv_usage["daily"]) == (5, 5, True)
+    assert cv_usage["resets_at"].endswith("T00:00:00+05:30")
 
 
 async def test_five_new_chats_a_day_but_open_chats_keep_going(beta_api):

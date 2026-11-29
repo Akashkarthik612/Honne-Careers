@@ -213,7 +213,7 @@ class TailorService:
                 raise InvalidInput("Add some experience or projects first.", reason="empty_cv")
             account = await uow.accounts.get(user.id)
             self._entitlements.require(account.plan if account else "free", "tailor_mode")
-            await self._quota.consume(uow, user.id, DailyAction.FULL_TAILOR)
+            await self._quota.check_cv_slot(uow, user.id, self._job_timeout_s)
             started = await uow.resumes.start_tailoring(user.id, resume_id, self._job_timeout_s)
             if started is None:
                 raise JobAlreadyRunning(reason="full_tailor")
@@ -228,19 +228,19 @@ class TailorService:
                                          scope=scope) as span:
                 await self._run(span, user, resume_id, started_version, scope)
         except AppError as exc:
-            await self._fail(user, resume_id, exc.code)
+            await self._fail(user, resume_id, exc.code, started_version)
             log.warning("tailor_job_failed", resume_id=resume_id, code=exc.code)
         except Exception:
             # Job boundary: log with traceback, leave a clear state, never stuck "tailoring".
             log.exception("tailor_job_crashed", resume_id=resume_id)
-            await self._fail(user, resume_id, "internal_error")
+            await self._fail(user, resume_id, "internal_error", started_version)
 
     async def _run(self, span: Span, user: AuthUser, resume_id: UUID, started_version: int,
                    scope: str) -> None:
         async with self._uow(user.id) as uow:  # job_step 'reading' was set by start()
             ctx = await load_context(uow, user, resume_id)
         content = ctx.resume.content
-        if not await self._step(user, resume_id, "rewriting"):
+        if not await self._step(user, resume_id, "rewriting", started_version):
             return
         payload = TailorInput(
             jd_text=ctx.jd.text, scope=scope,  # type: ignore[arg-type]
@@ -257,7 +257,7 @@ class TailorService:
         run = await self._runner.run("cv_tailor", payload, TailorOutput, user_id=user.id,
                                      entity_id=resume_id)
         output = run.output
-        if not await self._step(user, resume_id, "checking"):
+        if not await self._step(user, resume_id, "checking", started_version):
             return
         # TAIL-6: a JD skill the user already has, or that their experience shows, is not
         # missing; what's left is offered for one-click confirmation, never added by us.
@@ -283,9 +283,12 @@ class TailorService:
                         count=len(report.violations), rules=summary["rules"])
 
         async with self._uow(user.id) as uow:
+            await uow.usage.lock(user.id, DailyAction.FULL_TAILOR)
             version = await uow.resumes.finish_tailoring(
                 user.id, resume_id, merged.content, content_hash(merged.content), missing,
-                gaps, summary, started_version)
+                gaps, summary, started_version, self._job_timeout_s)
+            if version is not None:
+                await self._quota.record_cv_completion(uow, user.id)
         if version is None:
             log.warning("tailor_job_result_discarded", resume_id=resume_id,
                         reason="resume deleted, timed out or changed")
@@ -294,15 +297,16 @@ class TailorService:
                  kept_original=merged.kept_original, added_skills=merged.added_skills,
                  missing_skills=len(missing), gaps=len(gaps), row_version=version)
 
-    async def _step(self, user: AuthUser, resume_id: UUID, step: JobStep) -> bool:
+    async def _step(self, user: AuthUser, resume_id: UUID, step: JobStep,
+                    version: int) -> bool:
         """TAIL-3 progress. False = the job is no longer live (timed out as stale, or the
         resume was deleted): stop here rather than spend an LLM call on a dead job."""
         async with self._uow(user.id) as uow:
-            live = await uow.resumes.set_job_step(user.id, resume_id, step)
+            live = await uow.resumes.set_job_step(user.id, resume_id, step, version)
         if not live:
             log.warning("tailor_job_gone", resume_id=resume_id, step=step)
         return live
 
-    async def _fail(self, user: AuthUser, resume_id: UUID, code: str) -> None:
+    async def _fail(self, user: AuthUser, resume_id: UUID, code: str, version: int) -> None:
         async with self._uow(user.id) as uow:
-            await uow.resumes.fail_tailoring(user.id, resume_id, code)
+            await uow.resumes.fail_tailoring(user.id, resume_id, code, version)

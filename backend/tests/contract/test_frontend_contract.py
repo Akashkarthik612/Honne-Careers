@@ -14,6 +14,7 @@ import os
 from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import pytest
 from pydantic import BaseModel
@@ -283,7 +284,10 @@ def _usage():
     """GET /me/usage with the real beta limits (config/limits.yaml), part used."""
     beta = LimitsConfig.load(BACKEND / "config" / "limits.yaml").plans["beta"]
     used = {"full_tailor": 1, "chat_start": 2, "custom_agents": 1}
-    items = [UsageItem(a.value, used.get(a.value, 0), n, True) for a, n in beta.daily.items()]
+    cv_reset = datetime(2026, 10, 20, tzinfo=ZoneInfo("Asia/Kolkata"))
+    items = [UsageItem(a.value, used.get(a.value, 0), n, True,
+                       cv_reset if a.value == "full_tailor" else None)
+             for a, n in beta.daily.items()]
     items += [UsageItem(t.value, used.get(t.value, 0), n, False) for t, n in beta.total.items()]
     items += [UsageItem(a.value, used.get(a.value, 0), n, False,
                         datetime(2026, 10, 26, tzinfo=UTC)) for a, n in beta.weekly.items()]
