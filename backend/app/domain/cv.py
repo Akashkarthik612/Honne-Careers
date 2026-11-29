@@ -29,7 +29,8 @@ ItemId = Annotated[str, StringConstraints(pattern=ITEM_ID)]
 Short = Annotated[str, StringConstraints(max_length=120)]
 Required = Annotated[str, StringConstraints(min_length=1, max_length=120)]
 DateText = Annotated[str, StringConstraints(max_length=30)]
-BulletText = Annotated[str, StringConstraints(min_length=1, max_length=600)]
+MAX_BULLET_LENGTH = 600
+BulletText = Annotated[str, StringConstraints(min_length=1, max_length=MAX_BULLET_LENGTH)]
 SkillName = Annotated[str, StringConstraints(min_length=1, max_length=60)]
 _EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$")
 
@@ -163,7 +164,16 @@ class Certification(Model):
 Certifications = Annotated[list[Certification], Field(max_length=15)]
 
 
+SummaryText = Annotated[str, StringConstraints(max_length=1200)]
+
+
+class CvSummary(Model):
+    text: SummaryText = ""
+    enabled: bool = False
+
+
 class CvContent(Model):
+    summary: CvSummary = Field(default_factory=CvSummary)
     header: Header = Field(default_factory=Header)
     experience: list[ExperienceItem] = Field(default_factory=list, max_length=15)
     projects: list[ProjectItem] = Field(default_factory=list, max_length=15)
@@ -214,6 +224,7 @@ class SkillsIn(Model):
 
 
 class CvContentIn(Model):
+    summary: CvSummary = Field(default_factory=CvSummary)
     header: Header = Field(default_factory=Header)
     experience: list[ExperienceIn] = Field(default_factory=list, max_length=15)
     projects: list[ProjectIn] = Field(default_factory=list, max_length=15)
@@ -228,6 +239,11 @@ class CvContentIn(Model):
 class PersonalPatch(Model):
     section: Literal["personal"]
     value: Header
+
+
+class SummaryPatch(Model):
+    section: Literal["summary"]
+    value: CvSummary
 
 
 class ExperiencePatch(Model):
@@ -262,7 +278,7 @@ class CertificationsPatch(Model):
 
 SectionPatch = Annotated[
     PersonalPatch | ExperiencePatch | ProjectsPatch | EducationPatch | SkillsPatch
-    | SpokenLanguagesPatch | CertificationsPatch,
+    | SpokenLanguagesPatch | CertificationsPatch | SummaryPatch,
     Field(discriminator="section"),
 ]
 

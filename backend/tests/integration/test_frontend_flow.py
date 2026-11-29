@@ -45,7 +45,15 @@ async def test_ui_requests_drive_the_whole_flow(api):
         assert r.status_code == 200, (section, r.text)
         version = r.json()["row_version"]
 
+    summary = {"text": "Backend engineer.", "enabled": False}
+    r = await c.patch(f"/resumes/{rid}", headers=h, json={
+        "expected_version": version,
+        "change": {"section": "summary", "value": summary},
+    })
+    assert r.status_code == 200, r.text
+
     resume = (await c.get(f"/resumes/{rid}", headers=h)).json()
+    assert resume["content"]["summary"] == summary
     assert resume["wizard_step"] == "done"
     assert resume["content"]["header"]["links"][0]["label"] == "LinkedIn"
 
@@ -62,3 +70,6 @@ async def test_ui_requests_drive_the_whole_flow(api):
     r = await c.post(f"/resumes/{rid}/save-to-profile", headers=h,
                      json={"expected_version": profile_version})
     assert r.status_code == 200, r.text
+
+    profile = (await c.get("/profile", headers=h)).json()
+    assert profile["content"]["summary"] == summary

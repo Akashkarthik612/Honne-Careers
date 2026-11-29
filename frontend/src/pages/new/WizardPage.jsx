@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Sparkles, Trash2 } from 'lucide-react';
 import CvDoc from '@/components/CvDoc';
+import SummaryFields from '@/components/SummaryFields';
 import SkillChips from '@/components/SkillChips';
 import SpokenLanguagesEditor from '@/components/SpokenLanguagesEditor';
 import CertificationsEditor from '@/components/CertificationsEditor';
@@ -338,6 +339,14 @@ function WizardForm({ resume, stepParam, onReload }) {
               <div key="personal" className="hc-g2 hc-rise" style={{ marginTop: 18 }}>
                 {PERSONAL_FIELDS.map(([k, label, type, placeholder]) => <Field key={k} id={`p-${k}`} label={label} type={type} placeholder={placeholder} value={doc.personal[k]} error={fieldErrors[`personal.${k}`]} onChange={(v) => setPersonal(k, v)} />)}
               </div>
+            )}
+
+            {step === 'personal' && (
+              <section aria-labelledby="wizard-summary-heading" style={{ marginTop: 20 }}>
+                <h3 id="wizard-summary-heading" className="hc-disp">Summary</h3>
+                <SummaryFields id="resume-summary" value={doc.summary}
+                  onChange={(summary) => edit((d) => ({ ...d, summary }))} />
+              </section>
             )}
 
             {step === 'experience' && (

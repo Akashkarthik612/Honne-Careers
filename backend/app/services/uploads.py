@@ -12,6 +12,7 @@ from app.agents.runner import AgentRunner
 from app.core.logging import get_logger
 from app.db.unit_of_work import UnitOfWorkFactory
 from app.domain.auth import AuthUser
+from app.domain.cv import CvSummary
 from app.domain.tailoring import (
     ParsedCv,
     ParserInput,
@@ -54,6 +55,7 @@ def to_prefill(parsed: ParsedCv) -> PrefillCv:
     bullets = _bullets
     return PrefillCv(
         header=parsed.header,
+        summary=CvSummary(text=parsed.summary, enabled=bool(parsed.summary)),
         experience=[PrefillExperience(**e.model_dump(exclude={"bullets"}), id=_new_id(),
                                       bullets=bullets(e.bullets)) for e in parsed.experience],
         projects=[PrefillProject(**p.model_dump(exclude={"bullets"}), id=_new_id(),

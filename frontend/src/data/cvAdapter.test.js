@@ -56,6 +56,27 @@ describe('server responses → UI (contracts/responses)', () => {
   });
 });
 
+describe('optional CV summary', () => {
+  const summary = { text: 'Backend engineer and mentor.', enabled: true };
+
+  it('imports the summary and carries it to the CV preview', () => {
+    const uploaded = prefillToDoc({ summary });
+    const doc = mergePrefill(contentToDoc({}), uploaded);
+    expect(docToCv(doc).summary).toBe(summary.text);
+    expect(docToContentIn(doc).summary).toEqual(summary);
+  });
+
+  it('keeps hidden text through the wizard and profile save', () => {
+    const hidden = { ...summary, enabled: false };
+    expect(docToCv(contentToDoc({ summary: hidden })).summary).toBe('');
+    expect(sectionPatch(contentToDoc({ summary: hidden }), 'summary', 1).change).toEqual({
+      section: 'summary',
+      value: hidden,
+    });
+    expect(profileToContentIn(contentToProfile({ summary: hidden })).summary).toEqual(hidden);
+  });
+});
+
 describe('header links: LinkedIn, GitHub and portfolio are separate fields', () => {
   const withLinks = (links) => contentToDoc({ header: { name: 'A', links } }).personal;
 

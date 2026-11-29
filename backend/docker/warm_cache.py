@@ -15,6 +15,7 @@ from app.domain.cv import (  # noqa: E402
     Bullet,
     Certification,
     CvContent,
+    CvSummary,
     EducationItem,
     ExperienceItem,
     Header,
@@ -46,6 +47,7 @@ CV = CvContent(
     header=Header(name="Warm Cache", location="Chennai, India", email="a@b.co",
                   phone="+91 1", links=[Link(label="site", url="https://example.com"),
                                         Link(label="GitHub", url="https://github.com/x")]),
+    summary=CvSummary(text="Engineer building reliable systems.", enabled=True),
     experience=[ExperienceItem(id="e", role="AI/ML Engineer — Intern",
                                company="Cognizant Technology Solutions", location="Paris",
                                start="2021", end="Present", bullets=[*B, BOLD]),
@@ -67,7 +69,8 @@ CV = CvContent(
 )
 # What every template's read-back must contain, word for word ("fi": no ligature glyph).
 EXPECTED_TEXT = ("validation toil by 90% through Python automation",
-                 "Cognizant Technology Solutions", "AWS Certified Solutions Architect", "French")
+                 "Cognizant Technology Solutions", "AWS Certified Solutions Architect",
+                 "Engineer building reliable systems.", "French")
 
 
 def render_all() -> dict[str, str]:

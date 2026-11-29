@@ -9,6 +9,10 @@
   "role": "SDE-2 Backend",
   "updated_at": "2026-10-19T09:30:00+00:00",
   "content": {
+    "summary": {
+      "text": "",
+      "enabled": false
+    },
     "header": {
       "name": "Arjun Mehta",
       "location": "Chennai, India",

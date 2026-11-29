@@ -8,6 +8,10 @@
       "phone": "",
       "links": []
     },
+    "summary": {
+      "text": "",
+      "enabled": false
+    },
     "experience": [
       {
         "id": "nw",

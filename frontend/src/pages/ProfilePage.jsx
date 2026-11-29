@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import PageTitle from '@/components/PageTitle';
@@ -6,6 +6,7 @@ import SkillChips from '@/components/SkillChips';
 import SpokenLanguagesEditor from '@/components/SpokenLanguagesEditor';
 import CertificationsEditor from '@/components/CertificationsEditor';
 import { ErrorBanner, PageLoading } from '@/components/Status';
+import SummaryFields from '@/components/SummaryFields';
 import { contentToProfile, profileToContentIn, timeAgo, validateDoc } from '@/data/cvAdapter';
 import { SKILL_GROUPS, blankEducation, blankProject, blankRole, emptyProfile, newId, profileSections, toDoc } from '@/data/cvModel';
 import useResource from '@/hooks/useResource';
@@ -144,7 +145,12 @@ function ProfileForm({ initial, onReload }) {
         </div>
 
         <nav aria-label="Profile sections" style={{ marginTop: 16, display: 'flex', gap: 2, overflowX: 'auto', background: '#EEF0F5', borderRadius: 999, padding: 4, width: 'fit-content', maxWidth: '100%' }}>
-          {sections.map((s) => <a key={s.key} className="hc-jump" href={`#${SECTION_IDS[s.key]}`}>{s.label}</a>)}
+          {sections.map((s) => (
+            <Fragment key={s.key}>
+              <a className="hc-jump" href={`#${SECTION_IDS[s.key]}`}>{s.label}</a>
+              {s.key === 'personal' && <a className="hc-jump" href="#pf-summary">Summary</a>}
+            </Fragment>
+          ))}
         </nav>
 
         <ErrorBanner error={saveError} action={stale ? { label: 'Reload', onClick: onReload } : { label: 'Dismiss', onClick: () => setSaveError(null) }} />
@@ -155,6 +161,12 @@ function ProfileForm({ initial, onReload }) {
             <div className="hc-g2">
               {PERSONAL_FIELDS.map(([k, label, type]) => <Field key={k} id={`pf-${k}`} label={label} type={type} value={profile.personal[k]} error={errors[`personal.${k}`]} onChange={(v) => setPersonal(k, v)} />)}
             </div>
+          </section>
+
+          <section id="pf-summary" className="hc-card hc-sec" aria-labelledby="h-summary">
+            <h2 id="h-summary" className="hc-disp">Summary</h2>
+            <SummaryFields id="profile-summary" value={profile.summary}
+              onChange={(summary) => update((p) => ({ ...p, summary }))} />
           </section>
 
           <section id="pf-exp" className="hc-card hc-sec" aria-labelledby="h-exp">

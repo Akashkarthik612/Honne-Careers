@@ -12,6 +12,10 @@
         "github.com/arjun"
       ]
     },
+    "summary": {
+      "text": "",
+      "enabled": false
+    },
     "experience": [
       {
         "role": "Software Engineer",

@@ -74,7 +74,8 @@ class TruthChecker:
         out: list[Violation] = []
         for span in spans:
             is_fact = bool(numbers_in(span) & item_numbers
-                           or skills_in(span) & self._facts.skills)
+                           or skills_in(span) & self._facts.skills
+                           or norm_skill(span) in self._facts.skills)
             if len(span.split()) > MAX_BOLD_WORDS or not is_fact:
                 out.append(Violation(path, span, Rule.BAD_BOLD))
         return out
@@ -105,7 +106,11 @@ class TruthChecker:
                 if bullet.text == before[bullet.id].text:
                     continue  # unchanged text is the user's own fact
                 path = f"{kind}[{item.id}].bullets[{bullet.id}]"
-                violations += self.check_bullet(item.id, path, bullet.text, missing_skills)
+                if plain(bullet.text) == plain(before[bullet.id].text):
+                    metrics = self._facts.numbers_by_item.get(item.id, frozenset())
+                    violations += self._check_bold(metrics, path, bullet.text)
+                else:
+                    violations += self.check_bullet(item.id, path, bullet.text, missing_skills)
 
         if scope == "all":
             violations += self._check_skills(content, output.skills, missing_skills)

@@ -31,6 +31,7 @@ from app.domain.cv import (
     SkillsIn,
     SkillsPatch,
     SpokenLanguagesPatch,
+    SummaryPatch,
 )
 
 
@@ -42,6 +43,8 @@ class EditStamper:
         match patch:
             case PersonalPatch():
                 updated = content.model_copy(update={"header": patch.value})
+            case SummaryPatch():
+                updated = content.model_copy(update={"summary": patch.value})
             case ExperiencePatch():
                 updated = content.model_copy(update={
                     "experience": self._experience(patch.value, content)})
@@ -64,6 +67,8 @@ class EditStamper:
         previous = previous or CvContent()
         content = CvContent(
             header=incoming.header,
+            summary=(incoming.summary if "summary" in incoming.model_fields_set
+                     else previous.summary),
             experience=self._experience(incoming.experience, previous),
             projects=self._projects(incoming.projects, previous),
             education=incoming.education,

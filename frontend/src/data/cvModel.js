@@ -24,6 +24,7 @@ export const blankCertification = () => ({ id: newId('c'), name: '', issuer: '',
 export function emptyProfile() {
   return {
     personal: { name: '', city: '', email: '', phone: '', linkedin: '', github: '', portfolio: '', otherLinks: [] },
+    summary: { text: '', enabled: false },
     roles: [], projects: [], education: [],
     skills: { lang: [], fw: [], tools: [] },
     spoken: [],
@@ -38,6 +39,7 @@ export function toDoc(profile) {
   const bullet = (b) => ({ id: b.id, source: b.text, text: b.text, status: 'plain' });
   return {
     personal: { ...profile.personal },
+    summary: { ...profile.summary },
     roles: mapBullets(profile.roles, bullet),
     projects: mapBullets(profile.projects, bullet),
     education: profile.education.map((e) => ({ ...e })),
@@ -52,6 +54,7 @@ export function docToProfile(doc) {
   const bullet = (b) => ({ id: b.id, text: b.source });
   return {
     personal: { ...doc.personal },
+    summary: { ...doc.summary },
     roles: mapBullets(doc.roles, bullet),
     projects: mapBullets(doc.projects, bullet),
     education: doc.education.map((e) => ({ ...e })),
@@ -113,6 +116,7 @@ export function docToCv(doc) {
   const p = doc.personal;
   return {
     name: p.name,
+    summary: doc.summary?.enabled ? doc.summary.text : '',
     contact: [
       ...[p.city, p.phone, p.email].filter(filled).map((text) => ({ text })),
       ...personalLinks(p).map((l) => ({ text: linkLabel(l), href: l.url })),

@@ -196,9 +196,11 @@ def test_warm_fixture_has_two_of_everything():
              **{f"skills.{c}": getattr(CV.skills, c) for c in SKILL_CATEGORIES}}
     assert {k: len(v) for k, v in lists.items() if len(v) < 2} == {}
     assert all(p.link for p in CV.projects)  # the project link separator at 10 pt
-    assert set(CvContent.model_fields) == {"header", "experience", "projects", "education",
-                                           "skills", "spoken_languages", "certifications"}, \
-        "a new CvContent section: add it to docker/warm_cache.py with two items"
+    assert CV.summary.enabled and CV.summary.text
+    assert set(CvContent.model_fields) == {"header", "summary", "experience", "projects",
+                                           "education", "skills", "spoken_languages",
+                                           "certifications"}, \
+        "a new CvContent section: add it to docker/warm_cache.py"
 
 
 # ---------- real compile: geometry + text layer ----------

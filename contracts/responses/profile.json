@@ -1,5 +1,9 @@
 {
   "content": {
+    "summary": {
+      "text": "",
+      "enabled": false
+    },
     "header": {
       "name": "Arjun Mehta",
       "location": "Chennai, India",

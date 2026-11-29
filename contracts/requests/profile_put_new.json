@@ -17,6 +17,10 @@
         }
       ]
     },
+    "summary": {
+      "text": "",
+      "enabled": false
+    },
     "experience": [
       {
         "id": "u1",
