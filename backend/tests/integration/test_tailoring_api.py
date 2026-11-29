@@ -50,6 +50,7 @@ async def test_bullet_tailor_then_revert_then_keep(api):
     r = await api.client.post(f"/resumes/{rid}/bullets/nw1/tailor", headers=h)
     assert r.status_code == 200, r.text
     assert r.json()["bullet"]["tailor_state"] == "proposed"
+    assert "**Java**" in r.json()["bullet"]["text"]
     assert '"career_stage": "experienced"' in api.provider.calls[0]["user"]  # TAIL-8, ~6 yrs
     version = r.json()["row_version"]
 
@@ -139,6 +140,7 @@ async def test_full_tailor_job(api):
     assert res["status"] == "ready", res["error_code"]
     assert '"career_stage": "experienced"' in api.provider.calls[0]["user"]  # TAIL-8
     assert bullet(res, "nw1")["tailor_state"] == "proposed"
+    assert "**Java**" in bullet(res, "nw1")["text"]
     assert bullet(res, "nw2")["text"].startswith("Owned the settlement pipeline")  # kept
     assert res["missing_skills"] == ["Kubernetes"]
     assert res["tailor_report"]["kept_original"] == ["experience[nw].bullets[nw2]"]

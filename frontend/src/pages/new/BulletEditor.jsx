@@ -1,3 +1,4 @@
+import { BulletText } from '@/components/CvDoc';
 import { Check, PenLine, Sparkles, X } from 'lucide-react';
 
 // One CV bullet in the wizard. States (bullet.status): plain | edited | kept → editable textarea;
@@ -77,7 +78,7 @@ export default function BulletEditor({ bullet, label, canTailor, disabled, onEdi
       {review && (
         <div className="hc-rise" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--hc-ink-muted)', textDecoration: 'line-through', textDecorationColor: 'var(--hc-ink-faint)' }}>{bullet.original}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--hc-ink)', background: '#EEF1FD', border: '1px solid #C9D3F7', borderRadius: 10, padding: '10px 12px' }}>{bullet.tailored}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--hc-ink)', background: '#EEF1FD', border: '1px solid #C9D3F7', borderRadius: 10, padding: '10px 12px' }}><BulletText text={bullet.tailored} /></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
             <button type="button" className="hc-btn-sm" onClick={onKeep} disabled={disabled} style={{ border: 0, background: 'var(--hc-brand)', color: '#FFFFFF' }}><Check size={13} strokeWidth={3} aria-hidden="true" />Keep</button>
             <button type="button" className="hc-btn-sm" onClick={onRevert} disabled={disabled} style={{ border: '1px solid var(--hc-hairline)', background: '#FFFFFF', color: 'var(--hc-ink)' }}>Revert</button>

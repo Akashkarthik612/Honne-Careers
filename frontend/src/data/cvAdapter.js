@@ -62,6 +62,7 @@ const bulletIn = (b) => ({ id: b.id, text: trim(b.text) });
 export function contentToDoc(c) {
   return {
     personal: headerToPersonal(c.header ?? {}),
+    summary: c.summary ?? { text: '', enabled: false },
     roles: (c.experience ?? []).map((e) => ({ id: e.id, role: e.role ?? '', company: e.company ?? '', start: e.start ?? '', end: e.end ?? '', location: e.location ?? '', bullets: e.bullets.map(bulletToDoc) })),
     projects: (c.projects ?? []).map((p) => ({ id: p.id, name: p.name ?? '', tech: (p.tech ?? []).join(', '), year: p.date ?? '', link: p.link ?? '', bullets: p.bullets.map(bulletToDoc) })),
     education: (c.education ?? []).map((e) => ({ id: e.id, school: e.school ?? '', degree: e.degree ?? '', years: e.years ?? '', city: e.location ?? '' })),
@@ -77,6 +78,7 @@ const splitTech = (tech) => tech.split(',').map((t) => t.trim()).filter(Boolean)
 
 const SECTION_IN = {
   personal: (d) => personalToHeader(d.personal),
+  summary: (d) => ({ text: trim(d.summary?.text), enabled: Boolean(d.summary?.enabled) }),
   experience: (d) => d.roles.map((r) => ({ id: r.id, role: trim(r.role), company: trim(r.company), location: trim(r.location), start: trim(r.start), end: trim(r.end), bullets: r.bullets.map(bulletIn) })),
   projects: (d) => d.projects.map((p) => ({ id: p.id, name: trim(p.name), tech: splitTech(p.tech), date: trim(p.year), link: trim(p.link), bullets: p.bullets.map(bulletIn) })),
   education: (d) => d.education.map((e) => ({ id: e.id, school: trim(e.school), degree: trim(e.degree), years: trim(e.years), location: trim(e.city) })),
@@ -86,12 +88,12 @@ const SECTION_IN = {
 };
 
 // The sections each wizard step saves. Spoken languages and certifications are edited on the Skills step.
-export const STEP_SECTIONS = { personal: ['personal'], experience: ['experience'], projects: ['projects'], education: ['education'], skills: ['skills', 'spoken_languages', 'certifications'] };
+export const STEP_SECTIONS = { personal: ['personal', 'summary'], experience: ['experience'], projects: ['projects'], education: ['education'], skills: ['skills', 'spoken_languages', 'certifications'] };
 
 // Empty entries and bullets are dropped first, as the wizard's "Preview" always did.
 export function docToContentIn(doc) {
   const d = pruneDoc(doc);
-  return { header: SECTION_IN.personal(d), experience: SECTION_IN.experience(d), projects: SECTION_IN.projects(d), education: SECTION_IN.education(d), skills: SECTION_IN.skills(d), spoken_languages: SECTION_IN.spoken_languages(d), certifications: SECTION_IN.certifications(d) };
+  return { header: SECTION_IN.personal(d), summary: SECTION_IN.summary(d), experience: SECTION_IN.experience(d), projects: SECTION_IN.projects(d), education: SECTION_IN.education(d), skills: SECTION_IN.skills(d), spoken_languages: SECTION_IN.spoken_languages(d), certifications: SECTION_IN.certifications(d) };
 }
 
 // PATCH /resumes/{id} body for one wizard step.
@@ -124,6 +126,7 @@ export function mergePrefill(doc, pre) {
   const hasSkills = SKILL_KEYS.some(([ui]) => doc.skills[ui].length);
   return {
     personal: hasPersonal ? doc.personal : pre.personal,
+    summary: doc.summary?.text || doc.summary?.enabled ? doc.summary : pre.summary,
     roles: doc.roles.length ? doc.roles : pre.roles,
     projects: doc.projects.length ? doc.projects : pre.projects,
     education: doc.education.length ? doc.education : pre.education,

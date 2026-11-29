@@ -11,7 +11,16 @@ from typing import Annotated, Literal
 from pydantic import Field, StringConstraints
 
 from app.domain.career import CareerStage
-from app.domain.cv import BulletText, ItemId, Model, Short, SkillName, SpokenLanguages
+from app.domain.cv import (
+    BulletText,
+    CvSummary,
+    ItemId,
+    Model,
+    Short,
+    SkillName,
+    SpokenLanguages,
+    SummaryText,
+)
 
 JdText = Annotated[str, StringConstraints(min_length=1, max_length=20000)]
 
@@ -131,6 +140,7 @@ class ParsedHeader(Model):
 
 class ParsedCv(Model):
     header: ParsedHeader
+    summary: SummaryText = ""
     experience: list[ParsedExperience] = Field(default_factory=list, max_length=15)
     projects: list[ParsedProject] = Field(default_factory=list, max_length=15)
     education: list[ParsedEducation] = Field(default_factory=list, max_length=10)
@@ -164,6 +174,7 @@ class PrefillEducation(ParsedEducation):
 
 class PrefillCv(Model):
     header: ParsedHeader
+    summary: CvSummary = Field(default_factory=CvSummary)
     experience: list[PrefillExperience] = Field(default_factory=list, max_length=15)
     projects: list[PrefillProject] = Field(default_factory=list, max_length=15)
     education: list[PrefillEducation] = Field(default_factory=list, max_length=10)

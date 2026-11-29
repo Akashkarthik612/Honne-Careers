@@ -82,6 +82,8 @@ class ProfessionalRenderer:
 
     def render(self, cv: CvContent, order: SectionOrder) -> str:
         parts = [self.preamble, r"\begin{document}", self._header(cv)]
+        if cv.summary.enabled and cv.summary.text:
+            parts.extend([r"\section{Summary}", escape(cv.summary.text) + r"\par"])
         for key in order:
             if section := self._section(cv, key):
                 parts.append(section)

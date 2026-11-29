@@ -42,6 +42,7 @@ from app.policy.quota import QuotaGuard
 from app.truth.checker import TruthChecker
 from app.truth.copying import fact_text
 from app.truth.facts import FactSetBuilder, evidenced
+from app.truth.highlights import highlight, jd_terms
 from app.truth.merger import ResumeMerger, keep, propose, replace_bullet, revert
 from app.truth.text import norm_skill, skill_keys, unique_skills
 
@@ -139,7 +140,11 @@ class BulletTailorService:
             BulletTailorOutput, user_id=user.id, entity_id=resume_id)
 
         path = f"{_kind(ctx.resume.content, item.id)}[{item.id}].bullets[{bullet_id}]"
-        violations = TruthChecker(ctx.facts).check_bullet(item.id, path, run.output.text)
+        text = run.output.text
+        if isinstance(item, ExperienceItem):
+            text = highlight(text, jd_terms(ctx.jd.text, ctx.facts.skills),
+                             ctx.facts.numbers_by_item.get(item.id, frozenset()))
+        violations = TruthChecker(ctx.facts).check_bullet(item.id, path, text)
         span.update(truth_violations=len(violations))
         if violations:
             # B9: suggestion rejected, bullet unchanged. Rules only in details (no text).
@@ -147,7 +152,7 @@ class BulletTailorService:
                         rules=sorted({v.rule.value for v in violations}))
             raise TruthViolation(rules=sorted({v.rule.value for v in violations}))
 
-        proposed = propose(bullet, run.output.text)
+        proposed = propose(bullet, text)
         version = await self._write(user, resume_id, ctx.resume.row_version, bullet_id,
                                     bullet, proposed)
         log.info("bullet_tailored", resume_id=resume_id, bullet_id=bullet_id,
@@ -257,6 +262,17 @@ class TailorService:
         run = await self._runner.run("cv_tailor", payload, TailorOutput, user_id=user.id,
                                      entity_id=resume_id)
         output = run.output
+        editable = {role.id: {bullet.id for bullet in role.bullets if not bullet.locked}
+                    for role in content.experience}
+        terms = jd_terms(ctx.jd.text, ctx.facts.skills)
+        output = output.model_copy(update={"items": [
+            item.model_copy(update={"bullets": [
+                bullet.model_copy(update={"text": highlight(
+                    bullet.text, terms, ctx.facts.numbers_by_item.get(item.id, frozenset())
+                )}) if bullet.id in editable.get(item.id, ()) else bullet
+                for bullet in item.bullets
+            ]}) for item in output.items
+        ]})
         if not await self._step(user, resume_id, "checking"):
             return
         # TAIL-6: a JD skill the user already has, or that their experience shows, is not

@@ -18,6 +18,10 @@
   "row_version": 7,
   "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "content": {
+    "summary": {
+      "text": "",
+      "enabled": false
+    },
     "header": {
       "name": "Arjun Mehta",
       "location": "Chennai, India",

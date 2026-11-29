@@ -185,6 +185,12 @@ export default function CvDoc({ cv, template = 'jake', order = null, focus = nul
         <div style={s.name}>{cv.name || 'Your name'}</div>
         {cv.contact.length > 0 && <Contact items={cv.contact} style={s.contact} />}
       </Section>
+      {cv.summary && (
+        <Section id="summary" focus={focus}>
+          <div style={s.head}>Summary</div>
+          <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{cv.summary}</p>
+        </Section>
+      )}
       {sections.map((key) => <Fragment key={key}>{SECTIONS[key]?.(cv, s, focus) || null}</Fragment>)}
     </div>
   );
