@@ -27,13 +27,7 @@ function EmptyArt() {
     <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true">
       <rect x="76" y="10" width="54" height="72" rx="5" style={{ ...ink, strokeWidth: 2 }} />
       <path d="M86 26 H120 M86 38 H116 M86 50 H120 M86 62 H108" style={{ fill: 'none', stroke: '#161A2B', strokeWidth: 1.6, strokeLinecap: 'round', strokeDasharray: '2 4' }} />
-      <g transform="translate(46 64)">
-        <path style={{ ...ink, strokeWidth: 2.2, strokeLinejoin: 'round' }} d="M-36 8 C-46 6 -46 -12 -34 -14 C-36 -28 -18 -34 -10 -26 C-6 -36 10 -36 14 -26 C24 -34 40 -26 36 -12 C48 -8 46 10 36 12 C38 26 20 32 12 24 C6 32 -10 32 -14 24 C-26 32 -42 22 -36 8 Z" />
-        <path d="M-22 -18 C-14 -14 -24 -6 -16 -2 M22 -18 C14 -14 24 -6 16 -2" style={{ fill: 'none', stroke: '#161A2B', strokeWidth: 1.5, strokeLinecap: 'round', strokeDasharray: '1.5 4' }} />
-        <circle cx="-11" cy="6" r="6.5" style={{ ...ink, strokeWidth: 1.6 }} /><circle cx="11" cy="6" r="6.5" style={{ ...ink, strokeWidth: 1.6 }} />
-        <circle cx="-8" cy="5" r="3" style={{ fill: '#161A2B' }} /><circle cx="14" cy="5" r="3" style={{ fill: '#161A2B' }} />
-        <path d="M-5 19 Q0 22 5 19" style={{ fill: 'none', stroke: '#161A2B', strokeWidth: 2, strokeLinecap: 'round' }} />
-      </g>
+      <image href="/favicon.svg?v=2" x="10" y="28" width="72" height="72" />
     </svg>
   );
 }
