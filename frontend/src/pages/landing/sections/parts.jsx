@@ -1,4 +1,5 @@
 import { useReveal } from '../landingHooks';
+import { HonneMark } from '../../../components/HonneMark';
 
 // Small pieces shared by the landing sections.
 
@@ -28,15 +29,7 @@ export function Icon2({ d1, d2, size = 16, width = 1.9 }) {
 }
 
 export function Logo() {
-  return (
-    <span style={{ width: 30, height: 30, borderRadius: 9, background: '#171717', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden="true">
-      <svg width="20" height="17" viewBox="-50 -40 100 80">
-        <path style={{ fill: 'none', stroke: '#FFFFFF', strokeWidth: 5, strokeLinejoin: 'round' }} d="M-36 8 C-46 6 -46 -12 -34 -14 C-36 -28 -18 -34 -10 -26 C-6 -36 10 -36 14 -26 C24 -34 40 -26 36 -12 C48 -8 46 10 36 12 C38 26 20 32 12 24 C6 32 -10 32 -14 24 C-26 32 -42 22 -36 8 Z"></path>
-        <circle cx="-10" cy="4" r="5" style={{ fill: '#FFFFFF' }}></circle>
-        <circle cx="12" cy="4" r="5" style={{ fill: '#FFFFFF' }}></circle>
-      </svg>
-    </span>
-  );
+  return <HonneMark width={30} height={30} />;
 }
 
 export function Wordmark({ size = 18 }) {
