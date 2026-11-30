@@ -7,6 +7,7 @@ import Closing from './sections/Closing';
 import Hero from './sections/Hero';
 import HonneIq from './sections/HonneIq';
 import Nav from './sections/Nav';
+import ProductDemo from './sections/ProductDemo';
 import { RibbonDefs } from './sections/parts';
 import Tailoring from './sections/Tailoring';
 import './landing.css';
@@ -47,6 +48,7 @@ export default function LandingPage() {
         <Nav />
         <main>
           <Hero />
+          <ProductDemo />
           <HonneIq />
           <Tailoring />
           <FitPreview />
