@@ -183,3 +183,26 @@
 }
 @media (max-width: 760px) {
 }
+
+.hc-landing .product-demo{padding-block:40px 72px}
+.hc-landing .product-demo-intro{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:24px}
+.hc-landing .product-demo-intro h2{max-width:660px}
+.hc-landing .product-demo-frame{overflow:hidden;border:1px solid #dbd6ef;border-radius:20px;background:#f4f3fb;box-shadow:0 18px 48px #392d6320}
+.hc-landing .product-demo-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#ece8ff;padding:10px 16px;color:#504766;font-size:13px}
+.hc-landing .product-demo-toolbar [role=group]{display:flex;flex-wrap:wrap;gap:5px}
+.hc-landing .product-demo-toolbar button{cursor:pointer;background:transparent;color:#40365d;border:1px solid transparent;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:650}
+.hc-landing .product-demo-toolbar button[aria-pressed=true]{background:#fff;border-color:#dcd4f1;color:#402ca3}
+.hc-landing .product-demo-toolbar button:focus-visible{outline:2px solid #6655e8;outline-offset:2px}
+.hc-landing .product-demo-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,29%);align-items:start;gap:20px;padding:24px}
+.hc-landing .product-demo-paper{min-width:0;background:#fff;box-shadow:0 8px 24px #392d631a;border:1px solid #e5e0ed}
+.hc-landing .product-demo-fit{padding:20px;background:#fff;border:1px solid #e5e0ed;border-radius:14px}
+.hc-landing .product-demo-fit h3{margin:10px 0 18px;font-size:21px;line-height:1.25}
+.hc-landing .product-demo-fit p,.hc-landing .product-demo-fit small{margin:0;color:#5e566c;font-size:13px}
+.hc-landing .product-demo-fit dl{margin:0 0 16px}
+.hc-landing .product-demo-fit dl div{padding:13px 0;border-top:1px solid #eeeaf5}
+.hc-landing .product-demo-fit dt{font-weight:700;font-size:14px}
+.hc-landing .product-demo-fit dd{margin:5px 0 0;font-size:14px;line-height:1.5;color:#51485e}
+@media(max-width:760px){
+  .hc-landing .product-demo{padding-block:28px 48px}
+  .hc-landing .product-demo-workspace{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+}
