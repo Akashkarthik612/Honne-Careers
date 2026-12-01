@@ -23,7 +23,7 @@ export default function Hero() {
             </p>
             <div className="e4" style={{ marginTop: 26, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <Link className="btn-p" to="/new/template">Build my CV <Chevron /></Link>
-              <span className="pill">Free beta</span>
+              <span className="pill">Start for free</span>
             </div>
           </div>
           <HeroDemo />

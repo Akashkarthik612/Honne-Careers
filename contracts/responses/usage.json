@@ -3,13 +3,13 @@
     {
       "key": "chat_start",
       "used": 2,
-      "limit": 5,
+      "limit": 50,
       "daily": true
     },
     {
       "key": "chat_message",
       "used": 0,
-      "limit": 125,
+      "limit": 50,
       "daily": true
     },
     {
@@ -39,7 +39,7 @@
     {
       "key": "full_tailor",
       "used": 1,
-      "limit": 5,
+      "limit": 20,
       "daily": true,
       "resets_at": "2026-10-20T00:00:00+05:30"
     },

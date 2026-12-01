@@ -63,6 +63,12 @@ class QuotaGuard:
         if completed >= limit:
             raise QuotaExceeded(_MESSAGES[action].format(limit=limit),
                                 action=action.value, limit=limit)
+        monthly = await uow.usage.count_period(user_id, action, "month", CV_TIMEZONE)
+        if monthly >= 300:
+            raise QuotaExceeded("You have used all 300 CV tailorings for this month.",
+                                action="full_tailor_monthly", limit=300)
+        if monthly + await uow.resumes.active_tailoring_count(user_id, timeout_s) >= 300:
+            raise JobAlreadyRunning("Wait for a CV tailoring to finish, then try again.")
         if completed + await uow.resumes.active_tailoring_count(user_id, timeout_s) >= limit:
             raise JobAlreadyRunning("Wait for a CV tailoring to finish, then try again.")
 

@@ -4,6 +4,7 @@ import './betaUsage.css';
 
 export default function BetaUsage() {
   const [cv, setCv] = useState(null);
+  const [monthly, setMonthly] = useState(false);
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -14,13 +15,23 @@ export default function BetaUsage() {
       try {
         const result = await getUsage();
         if (active && current === request) {
-          setCv(result.items.find((item) => item.key === 'full_tailor' && item.daily));
+          const usage = result.items.find((item) => item.key === 'full_tailor' && item.daily);
+          setCv(usage);
+          if (usage && usage.used >= usage.limit) {
+            const key = `honne-daily-limit:${usage.resets_at}`;
+            if (!sessionStorage.getItem(key)) {
+              sessionStorage.setItem(key, 'shown');
+              setMonthly(false);
+              if (!dialog.current?.open) dialog.current?.showModal();
+            }
+          }
         }
       } catch {
         // Keep the last confirmed count if a refresh fails.
       }
     };
-    const showLimit = () => {
+    const showLimit = (event) => {
+      setMonthly(event.detail?.monthly ?? false);
       if (!dialog.current?.open) dialog.current?.showModal();
       refresh();
     };
@@ -41,9 +52,9 @@ export default function BetaUsage() {
   return (
     <>
       {cv && (
-        <section className="hc-beta-usage" aria-label="Daily beta usage">
+        <section className="hc-beta-usage" aria-label="Daily usage">
           <div>
-            <div className="hc-lbl">Free beta</div>
+            <div className="hc-lbl">Daily usage</div>
             <strong>{cv.used} of {cv.limit} CVs tailored today</strong>
           </div>
           <div className="hc-beta-segments" role="progressbar" aria-label="CVs tailored today"
@@ -55,8 +66,8 @@ export default function BetaUsage() {
         </section>
       )}
       <dialog ref={dialog} className="hc-beta-dialog" aria-labelledby="beta-limit-title">
-        <h2 id="beta-limit-title" className="hc-disp">You’ve reached your daily CV limit</h2>
-        <p>You can tailor more CVs after midnight IST. The full version launches December 7. Thanks for trying Honne Careers while we improve the app.</p>
+        <h2 id="beta-limit-title" className="hc-disp">{monthly ? 'You’ve reached your monthly CV limit' : 'You’ve reached your daily CV limit'}</h2>
+        <p>{monthly ? 'You have used your 300 CV tailorings for this month. Your allowance resets on the first of next month at midnight IST.' : 'You have used your 20 CV tailorings for today. Your allowance resets at midnight IST.'}</p>
         <form method="dialog"><button className="hc-btn-p" autoFocus>Got it</button></form>
       </dialog>
     </>

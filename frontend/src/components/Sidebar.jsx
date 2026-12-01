@@ -115,10 +115,10 @@ export default function Sidebar() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, ...(open ? { justifyContent: 'space-between' } : { flexDirection: 'column' }) }}>
-          <Link to="/" aria-label="Honne Careers home" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'var(--hc-ink)', minHeight: 44, minWidth: 0 }}>
+          <div aria-label="Honne Careers" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'var(--hc-ink)', minHeight: 44, minWidth: 0 }}>
             <HonneTile size={34} radius={10} mark={[22, 20]} />
             {open && <span style={{ whiteSpace: 'nowrap' }}><Wordmark size={18} /></span>}
-          </Link>
+          </div>
           <button
             type="button" onClick={toggle} aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={open} title={open ? 'Collapse sidebar' : 'Expand sidebar'}
             style={{ flex: 'none', width: 36, height: 36, borderRadius: 10, border: '1px solid var(--hc-hairline)', background: '#FFFFFF', color: 'var(--hc-ink-muted)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}

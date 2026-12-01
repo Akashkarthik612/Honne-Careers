@@ -53,8 +53,8 @@ export async function apiRequest(path, { method = 'GET', body, form } = {}) {
   if (!res.ok) {
     const error = await readError(res, correlationId);
     if (error.code === 'quota_exceeded' &&
-        error.details?.action === 'full_tailor') {
-      globalThis.window?.dispatchEvent(new Event('honne-beta-limit'));
+        ['full_tailor', 'full_tailor_monthly'].includes(error.details?.action)) {
+      globalThis.window?.dispatchEvent(new CustomEvent('honne-beta-limit', { detail: { monthly: error.details.action === 'full_tailor_monthly' } }));
     }
     if (res.status === 401) await signOut({ scope: 'local' });
     throw error;
