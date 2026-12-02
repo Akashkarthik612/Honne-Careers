@@ -34,13 +34,13 @@ async def test_five_completed_cv_tailorings_a_day(beta_api):
     await api.client.put(f"/resumes/{rid}/jd", json={"text": SAMPLE_JD}, headers=h)
     sql(api, "insert into app.usage_events (user_id, action, created_at) "
              "select %s, 'full_tailor', date_trunc('day', now() at time zone 'Asia/Kolkata') "
-             "at time zone 'Asia/Kolkata' from generate_series(1, 4)", uid(h))
+             "at time zone 'Asia/Kolkata' from generate_series(1, 19)", uid(h))
     sql(api, "insert into app.usage_events (user_id, action, created_at) "
              "values (%s, 'full_tailor', now() - interval '1 day')", uid(h))
     api.provider.push(*[LlmTransientError("503")] * 3)
     failed = await api.client.post(f"/resumes/{rid}/tailor", json={}, headers=h)
     assert failed.status_code == 202, failed.text
-    assert (await usage(api, h))[0]["full_tailor"] == (4, 5)
+    assert (await usage(api, h))[0]["full_tailor"] == (19, 20)
 
     other = (await api.client.post("/resumes", json={"template": "jake", "mode": "tailored"},
                                    headers=h)).json()["id"]
@@ -54,11 +54,11 @@ async def test_five_completed_cv_tailorings_a_day(beta_api):
     over = await api.client.post(f"/resumes/{rid}/tailor", json={}, headers=h)
     err = over.json()["error"]
     assert over.status_code == 429 and err["code"] == "quota_exceeded"
-    assert err["details"] == {"action": "full_tailor", "limit": 5}
-    assert "today's 5 CV tailorings" in err["message"]
+    assert err["details"] == {"action": "full_tailor", "limit": 20}
+    assert "today's 20 CV tailorings" in err["message"]
     items = (await api.client.get("/me/usage", headers=h)).json()["items"]
     cv_usage = next(i for i in items if i["key"] == "full_tailor")
-    assert (cv_usage["used"], cv_usage["limit"], cv_usage["daily"]) == (5, 5, True)
+    assert (cv_usage["used"], cv_usage["limit"], cv_usage["daily"]) == (20, 20, True)
     assert cv_usage["resets_at"].endswith("T00:00:00+05:30")
 
 
@@ -68,22 +68,22 @@ async def test_five_new_chats_a_day_but_open_chats_keep_going(beta_api):
     api.provider.push_turn(answer(content="Hi.", cited=()))
     cid = (await api.client.post("/chats/messages", headers=h,
                                  json={"message": "@analyst hi"})).json()["chat"]["id"]
-    await used_today(api, h, "chat_start", 4)   # 5 started
+    await used_today(api, h, "chat_start", 49)   # 5 started
 
     over = await api.client.post("/chats/messages", headers=h, json={"message": "@analyst new"})
     assert over.status_code == 429
-    assert over.json()["error"]["details"] == {"action": "chat_start", "limit": 5}
+    assert over.json()["error"]["details"] == {"action": "chat_start", "limit": 50}
 
     api.provider.push_turn(answer(content="Still here.", cited=()))
     more = await api.client.post(f"/chats/{cid}/messages", headers=h, json={"message": "and?"})
     assert more.status_code == 202, more.text
-    assert (await usage(api, h))[0]["chat_start"] == (5, 5)
+    assert (await usage(api, h))[0]["chat_start"] == (50, 50)
 
 
 async def test_try_it_counts_as_a_new_chat(beta_api):
     api = beta_api
     h = api.new_user()
-    await used_today(api, h, "chat_start", 5)
+    await used_today(api, h, "chat_start", 50)
     r = await api.client.post("/agents/preview", headers=h,
                               json={"agent": AGENT, "message": "hello"})
     assert r.status_code == 429
@@ -112,9 +112,9 @@ async def test_usage_is_per_user_and_lists_every_limit(beta_api):
     await used_today(api, a, "full_tailor", 2)
     await make_agent(api, a)
     items, resets_at = await usage(api, a)
-    assert items == {"full_tailor": (2, 5), "chat_start": (0, 5), "chat_message": (0, 125),
+    assert items == {"full_tailor": (2, 20), "chat_start": (0, 50), "chat_message": (0, 50),
                      "bullet_tailor": (0, 150), "pdf": (0, 40), "analysis": (0, 40),
                      "upload": (0, 20), "custom_agents": (1, 2)}
     assert resets_at.endswith("T00:00:00+00:00")
     other, _ = await usage(api, b)   # RLS + user filter: b sees none of a's usage
-    assert other["full_tailor"] == (0, 5) and other["custom_agents"] == (0, 2)
+    assert other["full_tailor"] == (0, 20) and other["custom_agents"] == (0, 2)
