@@ -31,7 +31,8 @@ _REASONS = {
     "CONSUMER_INVALID": "project_configuration",
     "PROJECT_DELETED": "project_configuration",
     "IAM_PERMISSION_DENIED": "permission_denied",
-    "ACCESS_TOKEN_TYPE_UNSUPPORTED": "credential_type",
+    # Google error code mapped to a fixed label, not a credential.
+    "ACCESS_TOKEN_TYPE_UNSUPPORTED": "credential_type",  # nosec B105
     "RATE_LIMIT_EXCEEDED": "quota_exhausted",
     "QUOTA_EXCEEDED": "quota_exhausted",
 }
