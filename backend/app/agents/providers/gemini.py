@@ -1,6 +1,8 @@
 """GeminiProvider: google-genai adapter. JSON output forced by response_json_schema;
 chat agents use native function calling (mode ANY: every reply is a tool call)."""
 
+import hashlib
+import time
 from typing import Any
 
 import httpx
@@ -8,8 +10,11 @@ from google import genai
 from google.genai import errors, types
 
 from app.agents.providers.base import LlmPermanentError, LlmTransientError
+from app.agents.providers.gemini_diagnostics import api_error_diagnostics
+from app.core.logging import get_logger
 from app.domain.agents import LlmMessage, LlmResult, ToolCall, ToolDecl, ToolTurn
 
+log = get_logger(__name__)
 _TRANSIENT_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 
 # Gemini rejects (400 INVALID_ARGUMENT) schemas that are too complex for constrained decoding;
@@ -50,6 +55,15 @@ class GeminiProvider:
     name = "gemini"
 
     def __init__(self, api_key: str) -> None:
+        # Compare active credentials across deployments without revealing the key.
+        self._credential_diagnostics = {
+            "credential_fingerprint": hashlib.sha256(api_key.encode()).hexdigest()[:12],
+            "credential_kind": ("authorization" if api_key.startswith("AQ.") else
+                                "standard" if api_key.startswith("AIza") else "unknown"),
+            "credential_outer_whitespace": api_key != api_key.strip(),
+            "credential_outer_quotes": api_key.strip().startswith(("\"", "'")) or
+            api_key.strip().endswith(("\"", "'")),
+        }
         # SDK retries off: AgentRunner owns retries so each one is counted and logged.
         self._client = genai.Client(
             api_key=api_key,
@@ -122,14 +136,37 @@ class GeminiProvider:
 
     async def _send(self, model: str, contents: Any,
                     config: types.GenerateContentConfig) -> types.GenerateContentResponse:
+        started = time.monotonic()
+        metadata = {
+            **self._credential_diagnostics,
+            "model": model,
+            "api_backend": "vertex" if self._client.vertexai else "gemini_developer",
+            "request_kind": "tools" if config.tools else "json",
+            "max_output_tokens": config.max_output_tokens,
+            "thinking_budget": (config.thinking_config.thinking_budget
+                                if config.thinking_config else None),
+            "tool_count": sum(len(tool.function_declarations or []) for tool in config.tools or []),
+        }
         try:
             return await self._client.aio.models.generate_content(
                 model=model, contents=contents, config=config)
         except errors.APIError as exc:
+            diagnostics = api_error_diagnostics(exc)
+            retryable = exc.code in _TRANSIENT_STATUS
+            log.error("gemini_request_failed", **metadata, **diagnostics,
+                      http_status=exc.code, retryable=retryable,
+                      latency_ms=int((time.monotonic() - started) * 1000))
+            # RetryingCall logs this safe summary with the agent/entity context.
+            cause = (f"gemini status {exc.code}, {diagnostics['google_status']}, "
+                     f"category={diagnostics['failure_category']}, "
+                     f"reasons={','.join(diagnostics['google_reasons']) or 'unclassified'}")
             if exc.code in _TRANSIENT_STATUS:
-                raise LlmTransientError(f"gemini status {exc.code}") from exc
-            raise LlmPermanentError(f"gemini status {exc.code}") from exc
+                raise LlmTransientError(cause) from exc
+            raise LlmPermanentError(cause) from exc
         except (httpx.TimeoutException, httpx.TransportError) as exc:
+            log.error("gemini_transport_failed", **metadata, retryable=True,
+                      failure_category="transport", transport_error=type(exc).__name__,
+                      latency_ms=int((time.monotonic() - started) * 1000))
             raise LlmTransientError(type(exc).__name__) from exc
 
 
