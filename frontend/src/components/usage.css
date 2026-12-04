@@ -1,0 +1,92 @@
+.hc-cv-limit-dialog {
+  width: min(440px, calc(100% - 32px));
+  border-radius: 18px;
+  border: 1px solid var(--hc-hairline);
+  padding: 24px;
+  line-height: 1.55;
+}
+.hc-cv-limit-dialog h2 { margin-top: 0; line-height: 1.25; }
+.hc-cv-limit-dialog::backdrop { background: #161a2b88; }
+
+.hc-usage-trigger {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hc-usage-trigger svg { flex: none; }
+.hc-usage-trigger:hover,
+.hc-usage-trigger:has(+ :popover-open) {
+  background: var(--hc-brand-tint);
+  color: var(--hc-brand-hover);
+}
+.hc-usage-trigger:focus-visible,
+.hc-usage-manage:focus-visible {
+  outline: 2px solid var(--hc-brand);
+  outline-offset: -2px;
+}
+.hc-usage-popover {
+  --usage-width: min(318px, calc(100vw - 24px));
+  position: fixed;
+  inset: auto;
+  bottom: clamp(12px, var(--usage-bottom, 76px), 45dvh);
+  left: clamp(12px, var(--usage-left, 12px), calc(100vw - var(--usage-width) - 12px));
+  box-sizing: border-box;
+  width: var(--usage-width);
+  max-height: min(50dvh, 400px);
+  overflow: auto;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--hc-hairline);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--hc-ink);
+  box-shadow: 0 12px 32px rgba(14, 18, 38, .14);
+  font-size: 14px;
+}
+.hc-usage-popover h2 {
+  margin: 0;
+  padding: 9px 4px;
+  font-size: 15px;
+}
+.hc-usage-content {
+  border-block: 1px solid var(--hc-hairline);
+  padding-block: 4px;
+}
+.hc-usage-rows { margin: 0; }
+.hc-usage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 7px 4px;
+}
+.hc-usage-row dt { font-weight: 600; }
+.hc-usage-row dd { margin: 0; text-align: right; }
+.hc-usage-row small {
+  display: block;
+  margin-top: 2px;
+  color: var(--hc-ink-muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.hc-usage-row strong { font-variant-numeric: tabular-nums; }
+.hc-usage-state {
+  margin: 0;
+  padding: 8px 4px;
+  color: var(--hc-ink-muted);
+}
+.hc-usage-state p { margin: 0 0 8px; }
+.hc-usage-manage {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 8px;
+  padding: 0 4px;
+  color: var(--hc-brand-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hc-usage-manage:hover { background: var(--hc-brand-tint); }
