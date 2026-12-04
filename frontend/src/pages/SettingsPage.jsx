@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { GitHubIcon, GoogleIcon } from '@/components/BrandIcons';
 import { ErrorBanner, PageLoading } from '@/components/Status';
@@ -22,8 +22,15 @@ const h2 = { margin: '0 0 14px', fontSize: 20, fontWeight: 800 };
 function UsageLimits() {
   const load = useCallback(() => getUsage().then(toUsage), []);
   const res = useResource(load);
+  const { hash, key } = useLocation();
+  const section = useRef(null);
+
+  useEffect(() => {
+    if (hash === '#st-limits') section.current?.focus();
+  }, [hash, key]);
+
   return (
-    <section id="st-limits" className="hc-card hc-sec" aria-labelledby="h-limits">
+    <section ref={section} id="st-limits" tabIndex={-1} className="hc-card hc-sec" aria-labelledby="h-limits">
       <h2 id="h-limits" className="hc-disp" style={h2}>Usage limits</h2>
       <p style={{ margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.55, color: 'var(--hc-ink-muted)' }}>Review your CV tailorings, chats and custom agents.</p>
       {res.loading && <PageLoading label="Loading your usage…" />}

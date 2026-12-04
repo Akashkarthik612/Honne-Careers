@@ -6,6 +6,7 @@ import { toChatSummary } from '@/data/chatAdapter';
 import { listChats } from '@/services/api';
 import { errorText } from '@/services/apiClient';
 import { HonneTile, Wordmark } from '@/components/HonneMark';
+import UsagePopover from './UsagePopover';
 import useSignOut from '@/hooks/useSignOut';
 import { useAppStore } from '@/state/appStore';
 import { useAuth } from '@/state/auth';
@@ -43,7 +44,7 @@ function PanelIcon({ open }) {
   );
 }
 
-export default function Sidebar() {
+export default function Sidebar({ usage }) {
   const { pathname } = useLocation();
   const { resetDraft } = useAppStore();
   const { user } = useAuth();
@@ -172,6 +173,7 @@ export default function Sidebar() {
 
         <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid var(--hc-hairline)' }}>
           {navItem('/settings', 'settings', 'Settings', Settings)}
+          <UsagePopover key={pathname} expanded={open} itemStyle={item} usage={usage} />
           <div title={`${user.name} · ${user.email}`} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 52, marginTop: 4, ...(open ? { padding: '0 8px' } : { justifyContent: 'center' }) }}>
             {user.avatarUrl
               ? <img src={user.avatarUrl} alt="" width={32} height={32} referrerPolicy="no-referrer" style={{ flex: 'none', borderRadius: 99, objectFit: 'cover' }} />
