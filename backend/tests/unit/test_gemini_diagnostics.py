@@ -17,7 +17,7 @@ from app.agents.providers.gemini_diagnostics import api_error_diagnostics
 from app.agents.retry import Attempts, RetryingCall
 from app.core import context
 from app.core.errors import LlmUnavailable
-from app.core.logging import _add_context
+from app.core.logging import _add_context, get_logger
 from app.domain.agents import LlmMessage, ToolDecl
 
 KEY = "AQ.private-test-key-never-log"
@@ -129,6 +129,8 @@ def test_missing_or_malformed_details_do_not_hide_the_original_failure(body):
 
 
 async def test_known_google_reason_reaches_entity_log_and_error_stays_user_safe(monkeypatch):
+    # Earlier API tests may have cached the runner\'s production logging processors.
+    monkeypatch.setattr("app.agents.retry.log", get_logger("app.agents.retry"))
     provider, generate = provider_with(monkeypatch, failure=api_error(reason="API_KEY_INVALID"))
     entity = uuid4()
     correlation_token = context.correlation_id.set("diagnostic-request")
