@@ -28,6 +28,15 @@
   --hc-shadow-card: 0 1px 2px rgba(22,26,43,0.06), 0 12px 32px rgba(22,26,43,0.08);
 }
 
+.hc-bullet-format { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hc-bullet-format .hc-btn-sm { border: 1px solid var(--hc-hairline); background: var(--hc-surface); color: var(--hc-ink); }
+.hc-bullet-format .hc-btn-sm:disabled { opacity: .45; cursor: default; }
+.hc-bullet-format-help { color: var(--hc-ink-muted); font-size: 12px; line-height: 1.5; }
+.hc-bullet-format-help:last-child { margin-left: 4px; }
+.hc-bullet-formatted-preview { padding: 10px 12px; border-radius: var(--hc-radius-sm); background: var(--hc-brand-tint); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.hc-bullet-formatted-preview b { font-weight: 750; }
+.hc-bullet-format-error { color: var(--hc-warm); font-size: 12px; line-height: 1.5; }
+
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 

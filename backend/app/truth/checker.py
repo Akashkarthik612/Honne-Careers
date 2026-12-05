@@ -74,7 +74,8 @@ class TruthChecker:
         out: list[Violation] = []
         for span in spans:
             is_fact = bool(numbers_in(span) & item_numbers
-                           or skills_in(span) & self._facts.skills)
+                           or skills_in(span) & self._facts.skills
+                           or norm_skill(span) in self._facts.skills)
             if len(span.split()) > MAX_BOLD_WORDS or not is_fact:
                 out.append(Violation(path, span, Rule.BAD_BOLD))
         return out
