@@ -105,6 +105,15 @@ def skills_in(text: str) -> set[str]:
     return found
 
 
+def skill_spans(text: str) -> list[tuple[int, int, str]]:
+    """Offsets and canonical names using the same boundaries/aliases as truth checks."""
+    found = [(m.start(), m.end(), norm_skill(m.group()))
+             for m in _skill_pattern().finditer(text)]
+    found += [(m.start(), m.end(), m.group().lower())
+              for m in _case_sensitive_pattern().finditer(text)]
+    return sorted(set(found), key=lambda span: (span[0], -span[1]))
+
+
 def mentions(text: str, term: str) -> bool:
     """Whole-word, case-insensitive mention of an arbitrary term (e.g. a missing JD skill)."""
     if not term.strip():

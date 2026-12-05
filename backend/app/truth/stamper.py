@@ -32,6 +32,7 @@ from app.domain.cv import (
     SkillsPatch,
     SpokenLanguagesPatch,
 )
+from app.domain.markup import plain
 
 
 class EditStamper:
@@ -80,6 +81,10 @@ class EditStamper:
             prior = old.get(b.id)
             if prior is not None and prior.text == b.text:
                 out.append(prior)
+            elif prior is not None and plain(prior.text) == plain(b.text):
+                # Formatting is not a new user-authored fact. Keep the AI provenance,
+                # original fact and Keep/Revert state when only emphasis changed.
+                out.append(prior.model_copy(update={"text": b.text}))
             else:
                 out.append(Bullet(id=b.id, text=b.text, origin=self._origin,
                                   locked=self._origin is Origin.USER))
