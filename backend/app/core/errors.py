@@ -84,7 +84,7 @@ class LlmUnavailable(AppError):
 
 
 class LlmOutputInvalid(AppError):
-    status_code, code, message = 502, "llm_output_invalid", "Couldn't reach the AI, try again."
+    status_code, code, message = 502, "llm_output_invalid", "We couldn't process the AI response."
 
 
 class AgentNotFound(NotFound):
