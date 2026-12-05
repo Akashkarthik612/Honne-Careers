@@ -7,7 +7,7 @@ envVarGroups:
     envVars: []  # Existing secret values are managed in the Render Dashboard.
 
 projects:
-  - name: Honne-careers
+  - name: Honne Careers Oregon
     environments:
       - name: production
         services:
