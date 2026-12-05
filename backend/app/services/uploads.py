@@ -5,10 +5,12 @@ user to review in the wizard (PROF-4) and kept as a fact source for the truth ch
 """
 
 import re
+import time
 import uuid
 from dataclasses import dataclass
 
 from app.agents.runner import AgentRunner
+from app.core.errors import AppError
 from app.core.logging import get_logger
 from app.db.unit_of_work import UnitOfWorkFactory
 from app.domain.auth import AuthUser
@@ -24,6 +26,7 @@ from app.domain.tailoring import (
 from app.ingest.extractors import Extracted, TextExtractor
 from app.policy.limits import DailyAction
 from app.policy.quota import QuotaGuard
+from app.services.cv_diagnostics import cv_counts
 from app.storage.file_store import UPLOAD_EXTENSIONS, upload_path
 
 log = get_logger(__name__)
@@ -75,22 +78,59 @@ class UploadService:
 
     async def upload(self, user: AuthUser, filename: str, data: bytes,
                      source_type: str | None = None) -> UploadResult:
-        extracted = await self._extractor.extract(data, source_type)  # fails before quota
-        async with self._uow(user.id) as uow:
-            await self._quota.consume(uow, user.id, DailyAction.UPLOAD)
-
         upload_id = uuid.uuid4()
-        run = await self._runner.run("cv_parser", ParserInput(text=extracted.text[:40000]),
-                                     ParsedCv, user_id=user.id, entity_id=upload_id)
-        prefill = to_prefill(run.output)
-        path = upload_path(user.id, upload_id, extracted.ext)
-        await self._files.put(user, path, data, UPLOAD_EXTENSIONS[extracted.ext])
-        display_name = _display_name(filename, extracted)
-        async with self._uow(user.id) as uow:
-            await uow.uploads.create(user.id, upload_id, extracted.source_type, display_name,
-                                     path, prefill)
+        started = step_started = time.monotonic()
+        stage = "extraction"
+        quota_consumed = file_stored = metadata_saved = False
+        log.info("upload_started", upload_id=upload_id, user_id=user.id, file_bytes=len(data))
+        try:
+            extracted = await self._extractor.extract(data, source_type)  # before quota
+            log.info("upload_extracted", upload_id=upload_id, source_type=extracted.source_type,
+                     extracted_chars=len(extracted.text),
+                     parser_input_chars=min(len(extracted.text), 40000),
+                     input_truncated=len(extracted.text) > 40000,
+                     extraction_ms=int((time.monotonic() - step_started) * 1000))
+            stage = "quota"
+            async with self._uow(user.id) as uow:
+                await self._quota.consume(uow, user.id, DailyAction.UPLOAD)
+            quota_consumed = True
+
+            stage = "parser"
+            log.info("upload_parser_started", upload_id=upload_id, agent="cv_parser")
+            run = await self._runner.run("cv_parser", ParserInput(text=extracted.text[:40000]),
+                                         ParsedCv, user_id=user.id, entity_id=upload_id)
+            stage = "prefill"
+            prefill = to_prefill(run.output)
+            log.info("upload_parser_finished", upload_id=upload_id, run_id=run.run_id,
+                     **cv_counts(prefill))
+
+            stage = "storage"
+            step_started = time.monotonic()
+            path = upload_path(user.id, upload_id, extracted.ext)
+            await self._files.put(user, path, data, UPLOAD_EXTENSIONS[extracted.ext])
+            file_stored = True
+            log.info("upload_file_stored", upload_id=upload_id,
+                     latency_ms=int((time.monotonic() - step_started) * 1000))
+
+            stage = "database"
+            step_started = time.monotonic()
+            display_name = _display_name(filename, extracted)
+            async with self._uow(user.id) as uow:
+                await uow.uploads.create(user.id, upload_id, extracted.source_type, display_name,
+                                         path, prefill)
+            metadata_saved = True
+            log.info("upload_metadata_saved", upload_id=upload_id,
+                     latency_ms=int((time.monotonic() - step_started) * 1000))
+        except Exception as exc:  # noqa: BLE001 - report safe stage/state, then re-raise
+            log.error("upload_failed", upload_id=upload_id, user_id=user.id, stage=stage,
+                      error_code=exc.code if isinstance(exc, AppError) else "internal_error",
+                      exception_type=type(exc).__name__, quota_consumed=quota_consumed,
+                      file_stored=file_stored, metadata_saved=metadata_saved,
+                      latency_ms=int((time.monotonic() - started) * 1000))
+            raise
         log.info("upload_parsed", upload_id=upload_id, source_type=extracted.source_type,
-                 experience=len(prefill.experience), projects=len(prefill.projects))
+                 experience=len(prefill.experience), projects=len(prefill.projects),
+                 latency_ms=int((time.monotonic() - started) * 1000))
         return UploadResult(upload_id, display_name, prefill)
 
 
