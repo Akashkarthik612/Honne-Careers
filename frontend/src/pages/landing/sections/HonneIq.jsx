@@ -20,7 +20,7 @@ export default function HonneIq() {
             <p className="sub">Keep your profile, CVs, job descriptions and application updates together. Give each agent access to the information it needs.</p>
             <div style={{ marginTop: 28, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div className="card" style={{ padding: 16, background: '#FFFFFF' }}><strong>Application history</strong><p style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.55, color: '#666666' }}>Update your status as you apply, hear back or get an interview.</p></div>
-              <div className="card" style={{ padding: 16, borderColor: '#D9D2FB', background: '#FAF9FF' }}><strong>Advice with context</strong><p style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.55, color: '#171717' }}>Ask an agent for help using the profile and application activity you’ve saved.</p></div>
+              <div className="card" style={{ padding: 16, borderColor: '#D9D2FB', background: '#FAF9FF' }}><strong>Advice with context</strong><p style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.55, color: '#171717' }}>Ask for a cover letter, a referral message, or ideas to improve your job-search strategy using your saved context.</p></div>
             </div>
           </div>
           <div className="card" style={{ padding: 12, background: 'rgba(255,255,255,.75)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}>

@@ -206,3 +206,22 @@
   .hc-landing .product-demo{padding-block:28px 48px}
   .hc-landing .product-demo-workspace{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
 }
+
+/* Pricing plans */
+.hc-landing .pricing-section{border-top:1px solid #e8e6e3;background:linear-gradient(145deg,#f8f6ff,#fbfaf8 65%)}
+.hc-landing .pricing-notice{display:inline-flex;margin:24px 0 0;padding:8px 12px;border-radius:999px;background:#eeeaff;color:#51429f;font-size:13px;font-weight:600}
+.hc-landing .pricing-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px}
+.hc-landing .pricing-card{display:flex;flex-direction:column;min-width:0;padding:24px 20px;border:1px solid #e2dfeb;border-radius:18px;background:#fff}
+.hc-landing .pricing-card h3{margin:0;font-size:17px;line-height:1.3}
+.hc-landing .pricing-price{margin:20px 0 4px;font-size:clamp(30px,3.1vw,42px);font-weight:750;letter-spacing:-.05em}
+.hc-landing .pricing-period{margin:0;color:#676275;font-size:14px;line-height:1.5}
+.hc-landing .pricing-card ul{margin:22px 0 28px;padding-left:18px;color:#484351;font-size:14px;line-height:1.6}
+.hc-landing .pricing-card li+li{margin-top:6px}
+.hc-landing .pricing-action,.hc-landing .pricing-coming{margin-top:auto}
+.hc-landing .pricing-coming{display:block;padding:12px;border-radius:10px;background:#f2f0f7;text-align:center;color:#625d70;font-size:14px;font-weight:600}
+.hc-landing .pricing-card-featured{background:#25203c;color:white;border-color:#25203c}
+.hc-landing .pricing-card-featured .pricing-period,.hc-landing .pricing-card-featured ul{color:#e0dcec}
+.hc-landing .pricing-card-featured .pricing-coming{background:#41385d;color:#fff}
+@media(max-width:1000px){.hc-landing .pricing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.hc-landing .pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hc-landing .pricing-card{padding:20px 16px}.hc-landing .pricing-card h3{font-size:16px}}
+@media(max-width:350px){.hc-landing .pricing-grid{grid-template-columns:1fr}}
