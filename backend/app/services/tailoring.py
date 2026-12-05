@@ -42,6 +42,7 @@ from app.policy.quota import QuotaGuard
 from app.truth.checker import TruthChecker
 from app.truth.copying import fact_text
 from app.truth.facts import FactSetBuilder, evidenced
+from app.truth.highlighting import JdHighlighter
 from app.truth.merger import ResumeMerger, keep, propose, replace_bullet, revert
 from app.truth.text import norm_skill, skill_keys, unique_skills
 
@@ -147,7 +148,8 @@ class BulletTailorService:
                         rules=sorted({v.rule.value for v in violations}))
             raise TruthViolation(rules=sorted({v.rule.value for v in violations}))
 
-        proposed = propose(bullet, run.output.text)
+        highlighted = JdHighlighter(ctx.jd.text, ctx.facts).bullet(run.output.text)
+        proposed = propose(bullet, highlighted)
         version = await self._write(user, resume_id, ctx.resume.row_version, bullet_id,
                                     bullet, proposed)
         log.info("bullet_tailored", resume_id=resume_id, bullet_id=bullet_id,
@@ -265,6 +267,7 @@ class TailorService:
                    if norm_skill(s) not in ctx.facts.skills and not evidenced(ctx.facts, s)]
 
         report = TruthChecker(ctx.facts).check_tailor(content, output, missing, scope)
+        output = JdHighlighter(ctx.jd.text, ctx.facts).tailor(content, output, report)
         merged = ResumeMerger().merge_tailor(content, output, report, scope)
         have = skill_keys(merged.content)
         missing = unique_skills([s for s in missing if norm_skill(s) not in have])

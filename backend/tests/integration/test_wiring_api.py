@@ -4,6 +4,7 @@ steps (TAIL-3) and the save-to-profile truth fix (TRUTH-1)."""
 import psycopg
 import pytest
 
+from app.domain.markup import plain
 from tests.fixtures import SAMPLE_JD
 from tests.integration.test_tailoring_api import bullet, get, honest_tailor, returning_user
 
@@ -84,7 +85,8 @@ async def _keep_tailored_nw1(api, h, rid) -> int:
     r = await api.client.post(f"/resumes/{rid}/bullets/nw1/keep", headers=h,
                               json={"expected_version": r.json()["row_version"]})
     kept = r.json()["bullet"]
-    assert (kept["tailor_state"], kept["text"]) == ("kept", TAILORED_NW1)
+    assert (kept["tailor_state"], plain(kept["text"])) == ("kept", TAILORED_NW1)
+    assert "**Kafka**" in kept["text"]  # emphasis must survive Keep without changing words
     assert kept["original_text"].startswith(FACT_NW1)   # Keep no longer drops the fact
     return r.json()["row_version"]
 

@@ -265,6 +265,7 @@ function WizardForm({ resume, stepParam, onReload }) {
         <BulletEditor
           key={b.id} bullet={b} label={`Bullet ${i + 1}`} canTailor={tailoring} disabled={saving}
           onEdit={(text) => editBullet(DOC_KEY[section], entry.id, b.id, { text, source: text, status: 'edited', err: null })}
+          onFormat={(text) => editBullet(DOC_KEY[section], entry.id, b.id, { text, err: null })}
           onTailor={() => tailor(section, entry.id, b)}
           onRetry={() => tailor(section, entry.id, b)}
           onDismiss={() => patchBullet(DOC_KEY[section], entry.id, b.id, { err: null })}
