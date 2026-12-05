@@ -28,8 +28,8 @@ projects:
                 value: prod
               - key: PORT            # the image's uvicorn listens on 8000 (Dockerfile); Render's default is 10000
                 value: "8000"
-              - key: CORS_ORIGINS    # the static site's domains only; add the .com once bought
-                value: https://honne-careers.onrender.com
+              - key: CORS_ORIGINS    # Production custom domain and Render frontend
+                value: https://honnecareers.com,https://www.honnecareers.com,https://honne-careers.onrender.com
               - key: LLM_STRONG
                 value: gemini:gemini-3.8-flash
               - key: LLM_LIGHT
