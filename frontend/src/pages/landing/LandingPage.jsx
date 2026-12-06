@@ -50,11 +50,11 @@ export default function LandingPage() {
         <main>
           <Hero />
           <ProductDemo />
-          <HonneIq />
-          <Tailoring />
           <FitPreview />
           <TrackerPreview />
           <Multiplayer />
+          <HonneIq />
+          <Tailoring />
           <Pricing />
         </main>
         <Closing />
