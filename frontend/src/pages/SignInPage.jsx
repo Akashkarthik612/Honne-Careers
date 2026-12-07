@@ -59,7 +59,7 @@ export default function SignInPage() {
       </div>
 
       <p style={{ margin: '26px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--hc-ink-muted)' }}>
-        By continuing you agree to our <a href="#terms" style={{ color: 'var(--hc-ink)', fontWeight: 600, textDecoration: 'none' }}>Terms</a> and <a href="#privacy" style={{ color: 'var(--hc-ink)', fontWeight: 600, textDecoration: 'none' }}>Privacy Policy</a>.
+        By continuing you agree to our <a href="#terms" style={{ color: 'var(--hc-ink)', fontWeight: 600, textDecoration: 'none' }}>Terms</a> and <Link to="/privacy" style={{ color: 'var(--hc-ink)', fontWeight: 600, textDecoration: 'none' }}>Privacy Policy</Link>.
       </p>
     </AuthLayout>
   );

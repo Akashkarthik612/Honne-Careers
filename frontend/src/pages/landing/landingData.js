@@ -10,6 +10,9 @@ export const statusPill = (bg, fg) => ({
   fontSize: 11, fontWeight: 600, borderRadius: 999, padding: '3px 8px', whiteSpace: 'nowrap', background: bg, color: fg,
 });
 
+// Public contact address: footer and Privacy page.
+export const CONTACT_EMAIL = 'honnecareers@gmail.com';
+
 /* ---------- hero demo: paste & tailor → saved together → your week ---------- */
 
 // One entry per frame of the looping demo. sc = scene, d = ms on screen, cur = cursor spot.
