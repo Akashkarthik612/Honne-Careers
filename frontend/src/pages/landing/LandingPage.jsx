@@ -11,6 +11,7 @@ import ProductDemo from './sections/ProductDemo';
 import { RibbonDefs } from './sections/parts';
 import Tailoring from './sections/Tailoring';
 import Pricing from './sections/Pricing';
+import Stories from './sections/Stories';
 import './landing.css';
 
 const SCROLL_S = 1.1;
@@ -49,6 +50,7 @@ export default function LandingPage() {
         <Nav />
         <main>
           <Hero />
+          <Stories />
           <ProductDemo />
           <FitPreview />
           <TrackerPreview />

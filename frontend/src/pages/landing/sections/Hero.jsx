@@ -18,8 +18,8 @@ export default function Hero() {
             <h1 id="hero-h" className="h e2" style={{ margin: 0, fontSize: 'clamp(40px,5vw,66px)', lineHeight: 1.02, letterSpacing: '-0.045em', fontWeight: 700 }}>
               Stop applying blindly. Start searching <span className="serif" style={{ color: '#6655E8' }}>strategically.</span>
             </h1>
-            <p className="e3" style={{ margin: '20px 0 0', fontSize: 18, lineHeight: 1.6, color: '#555555', maxWidth: 470 }}>
-              Tailor your resume for the role. Save it with the job description and build AI agents that work from your application history.
+            <p className="e3" style={{ margin: '20px 0 0', fontSize: 18, lineHeight: 1.6, color: '#333333', maxWidth: 470 }}>
+              Built for the worst job market in a decade. Honne tailors the best version of your CV for every job, shows where your search is going wrong, and works as your second AI brain until you’re hired.
             </p>
             <div className="e4" style={{ marginTop: 26, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <Link className="btn-p" to="/new/template">Build my CV <Chevron /></Link>

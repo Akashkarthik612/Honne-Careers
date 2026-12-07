@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
+import { CONTACT_EMAIL } from '../landingData';
 import { useJump } from '../landingHooks';
-import { Chevron, Reveal, Wordmark } from './parts';
+import { Chevron, Logo, Reveal, Wordmark } from './parts';
 
-// From the founders, the final call to action and the footer.
+const FOOT_PRODUCT = [['Honne IQ', 'iq'], ['Tailor', 'tailor'], ['CV fit', 'fit'], ['Track applications', 'tracking'], ['Multiplayer AI', 'multiplayer'], ['Pricing', 'pricing']];
+
+// The final call to action and the footer (Product / Get started / Company columns).
 export default function Closing() {
   const jump = useJump();
   return (
@@ -28,16 +31,31 @@ export default function Closing() {
         </div>
       </section>
 
-      <footer style={{ borderTop: '1px solid #E8E6E3' }}>
-        <div className="wrap frame" style={{ padding: '40px 32px', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Wordmark size={16} /><span style={{ fontSize: 13, color: '#6E6B78' }}>© 2026</span></div>
-          <nav aria-label="Footer" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-            <a className="navl" href="#multiplayer" onClick={jump('multiplayer')} style={{ color: '#666666' }}>Multiplayer AI</a>
-            <a className="navl" href="#fit" onClick={jump('fit')} style={{ color: '#666666' }}>CV fit</a>
-            <a className="navl" href="#tailor" onClick={jump('tailor')} style={{ color: '#666666' }}>Tailor</a>
-            <Link className="navl" to="/login" style={{ color: '#666666' }}>Sign in</Link>
+      <footer className="ft" aria-label="Site">
+        <div className="wrap frame ft-in">
+          <div className="ft-brand">
+            <a href="#top" onClick={jump('top')} aria-label="Honne Careers, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#171717' }}>
+              <Logo /><Wordmark />
+            </a>
+            <p>Your CVs, job descriptions and applications in one place, with AI agents that work from them.</p>
+          </div>
+          <nav className="ft-col" aria-label="Product">
+            <h3>Product</h3>
+            {FOOT_PRODUCT.map(([label, id]) => <a key={id} href={`#${id}`} onClick={jump(id)}>{label}</a>)}
+          </nav>
+          <nav className="ft-col" aria-label="Get started">
+            <h3>Get started</h3>
+            <Link to="/new/template">Build my CV</Link>
+            <Link to="/login">Create an account</Link>
+            <Link to="/login">Sign in</Link>
+          </nav>
+          <nav className="ft-col" aria-label="Company">
+            <h3>Company</h3>
+            <Link to="/privacy">Privacy</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </nav>
         </div>
+        <div className="wrap frame ft-base"><span>© 2026 Honne Careers</span><span>Built for job seekers in India</span></div>
       </footer>
     </>
   );
